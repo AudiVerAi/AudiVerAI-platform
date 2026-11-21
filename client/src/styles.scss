@@ -1,0 +1,67 @@
+﻿:root {
+  /* AudiVerAI brand colors */
+  --brand-azure: #00A5E9;
+  --brand-navy: #1C4475;
+
+  /* Surfaces */
+  --color-background: #F7F8FC;
+  --color-surface: #FFFFFF;
+  --color-surface-muted: #F1F4F8;
+
+  /* Text */
+  --color-text: #1C2B3A;
+  --color-text-secondary: #5E6B78;
+  --color-text-muted: #7B8794;
+
+  /* Borders and states */
+  --color-border: #DCE3EB;
+  --color-border-strong: #B8C5D3;
+  --color-success: #16845B;
+  --color-warning: #A9650A;
+  --color-danger: #C0392B;
+
+  /* Interaction */
+  --color-focus: #1C4475;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  /* Layout */
+  --content-max-width: 1440px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+  margin: 0;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+
+body {
+  background: var(--color-background);
+  color: var(--color-text);
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: var(--brand-navy);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}

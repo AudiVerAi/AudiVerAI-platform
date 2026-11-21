@@ -1,0 +1,91 @@
+<div class="login-page">
+  <section class="login-panel">
+    <div class="brand">
+      <div class="brand-mark">A</div>
+      <span>AudiVerAI</span>
+    </div>
+
+    <div class="welcome">
+      <span class="eyebrow">AUDIT INTELLIGENCE PLATFORM</span>
+      <h1>Welcome back</h1>
+      <p>Sign in to continue managing your audits, evidence and assurance workflows.</p>
+    </div>
+
+    <form [formGroup]="loginForm" (ngSubmit)="submit()">
+      <div class="form-field">
+        <label for="email">Work email</label>
+        <input
+          id="email"
+          type="email"
+          formControlName="email"
+          placeholder="you@company.com"
+          autocomplete="username"
+        />
+        @if (loginForm.controls.email.touched && loginForm.controls.email.invalid) {
+          <small>Please enter a valid email address.</small>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="password">Password</label>
+        <input
+          id="password"
+          type="password"
+          formControlName="password"
+          placeholder="Enter your password"
+          autocomplete="current-password"
+        />
+        @if (loginForm.controls.password.touched && loginForm.controls.password.invalid) {
+          <small>Password is required.</small>
+        }
+      </div>
+
+      @if (errorMessage()) {
+        <div class="message error" role="alert">{{ errorMessage() }}</div>
+      }
+
+      @if (successMessage()) {
+        <div class="message success" role="status">{{ successMessage() }}</div>
+      }
+
+      <button type="submit" [disabled]="loading()">
+        {{ loading() ? 'Signing in...' : 'Sign in to AudiVerAI' }}
+      </button>
+    </form>
+
+    <p class="register-link">
+      New to AudiVerAI?
+      <a routerLink="/register">Create an organization account</a>
+    </p>
+
+    <footer>Secure audit management · Built for assurance teams</footer>
+  </section>
+
+  <aside class="visual-panel">
+    <div class="visual-content">
+      <span class="visual-label">AUDIT. VERIFY. ASSURE.</span>
+      <h2>Clarity and confidence in every audit.</h2>
+      <p>
+        Bring audit planning, evidence management and intelligent assurance
+        into one connected workspace.
+      </p>
+
+      <div class="feature-card">
+        <span class="feature-icon">✓</span>
+        <div>
+          <strong>Structured audit workflows</strong>
+          <span>Manage audits and evidence in one place.</span>
+        </div>
+      </div>
+
+      <div class="feature-card">
+        <span class="feature-icon">✦</span>
+        <div>
+          <strong>AI-assisted assurance</strong>
+          <span>Designed for transparent, source-grounded insights.</span>
+        </div>
+      </div>
+    </div>
+    <span class="visual-footer">INTELLIGENT AUDIT AUTOMATION</span>
+  </aside>
+</div>

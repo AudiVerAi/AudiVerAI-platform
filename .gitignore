@@ -1,0 +1,27 @@
+node_modules/
+dist/
+.angular/
+coverage/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+.idea/
+.vscode/
+
+# Database backups and local data
+backups/
+*.sql.gz
+
+# Local database and runtime files
+data/
+uploads/
+
+# Local AI editor resources
+server/.agents/
+server/.claude/
+server/.windsurf/
+
+# TypeScript build cache
+*.tsbuildinfo

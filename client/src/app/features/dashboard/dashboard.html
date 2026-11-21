@@ -1,0 +1,97 @@
+<div class="dashboard">
+  <header class="topbar">
+    <a class="brand" routerLink="/dashboard">
+      <span class="brand-mark">A</span>
+      <span>AudiVerAI</span>
+    </a>
+
+    <div class="account">
+      <span>{{ profile?.name }}</span>
+      <a class="sign-out" routerLink="/administration/organization">
+        Organization Management
+      </a>
+      <button type="button" class="sign-out" (click)="signOut()">Sign out</button>
+    </div>
+  </header>
+
+  <main class="content">
+    <section class="welcome">
+      <div>
+        <p class="eyebrow">AUDIT INTELLIGENCE PLATFORM</p>
+        <h1>Audit overview</h1>
+        <p class="subtitle">
+          Monitor audit activity, reviews, corrective actions and issued reports.
+        </p>
+      </div>
+      <div class="organization">
+        <span>ACTIVE WORKSPACE</span>
+        <strong>{{ profile?.organization?.name }}</strong>
+      </div>
+    </section>
+
+    <section class="metrics" aria-label="Audit summary">
+      <article class="metric-card">
+        <span>Scheduled audits</span>
+        <strong>—</strong>
+        <small>Awaiting dashboard data</small>
+      </article>
+      <article class="metric-card">
+        <span>In-progress audits</span>
+        <strong>—</strong>
+        <small>Awaiting dashboard data</small>
+      </article>
+      <article class="metric-card">
+        <span>Completed audits</span>
+        <strong>—</strong>
+        <small>Awaiting dashboard data</small>
+      </article>
+      <article class="metric-card">
+        <span>Pending reviews</span>
+        <strong>—</strong>
+        <small>Awaiting dashboard data</small>
+      </article>
+      <article class="metric-card">
+        <span>Overdue CAPAs</span>
+        <strong>—</strong>
+        <small>Awaiting dashboard data</small>
+      </article>
+    </section>
+
+    <section class="lower-grid">
+      <article class="panel">
+        <div class="panel-heading">
+          <div>
+            <h2>Recent issued reports</h2>
+            <p>Recently approved and issued audit reports.</p>
+          </div>
+        </div>
+        <div class="empty-state">
+          <div class="empty-icon">▤</div>
+          <strong>No report data available yet</strong>
+          <p>Issued reports will appear here when the reporting service is connected.</p>
+        </div>
+      </article>
+
+      <article class="panel activity-panel">
+        <h2>Workspace information</h2>
+        <div class="info-row">
+          <span>Organization</span>
+          <strong>{{ profile?.organization?.name }}</strong>
+        </div>
+        <div class="info-row">
+          <span>Your role</span>
+          <strong>{{ profile?.roles?.join(', ') }}</strong>
+        </div>
+        <div class="info-row">
+          <span>Dashboard data</span>
+          <strong class="pending">Not connected</strong>
+        </div>
+      </article>
+    </section>
+
+    <p class="disclaimer">
+      Dashboard figures will appear after the audit, review and CAPA data services
+      are implemented and connected. No sample figures are displayed.
+    </p>
+  </main>
+</div>

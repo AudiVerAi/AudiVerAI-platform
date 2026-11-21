@@ -1,0 +1,233 @@
+<div class="organization-page">
+  <header class="topbar">
+    <a class="brand" routerLink="/dashboard">
+      <span class="brand-mark">A</span>
+      <span>AudiVerAI</span>
+    </a>
+
+    <div class="account">
+      <span>{{ profile?.name }}</span>
+      <button type="button" class="sign-out" (click)="signOut()">Sign out</button>
+    </div>
+  </header>
+
+  <main class="content">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a routerLink="/dashboard">Dashboard</a>
+      <span>/</span>
+      <span aria-current="page">Organization management</span>
+    </nav>
+
+    <section class="page-heading">
+      <div>
+        <p class="eyebrow">ADMINISTRATION</p>
+        <h1>Organization management</h1>
+        <p class="subtitle">View your organization, manage members and review invitations.</p>
+      </div>
+      <a class="back-link" routerLink="/dashboard">Back to dashboard</a>
+    </section>
+
+    @if (successMessage) {
+      <div class="notice success" role="status">{{ successMessage }}</div>
+    }
+    @if (formError) {
+      <div class="notice error" role="alert">{{ formError }}</div>
+    }
+
+    <section class="panel organization-panel">
+      <div class="panel-heading">
+        <div>
+          <h2>Organization details</h2>
+          <p>Active organization associated with your account.</p>
+        </div>
+      </div>
+
+      @if (organizationLoading) {
+        <p class="state-message">Loading organization details...</p>
+      } @else if (organizationError) {
+        <p class="state-message error-text" role="alert">{{ organizationError }}</p>
+      } @else if (organization) {
+        <div class="details-grid">
+          <div class="detail">
+            <span>Organization name</span>
+            <strong>{{ organization.name }}</strong>
+          </div>
+          <div class="detail">
+            <span>Organization slug</span>
+            <strong>{{ organization.slug }}</strong>
+          </div>
+          <div class="detail">
+            <span>Organization status</span>
+            <strong class="status">{{ organization.status }}</strong>
+          </div>
+          <div class="detail">
+            <span>Created</span>
+            <strong>{{ organization.createdAt }}</strong>
+          </div>
+        </div>
+      }
+    </section>
+
+    <section class="panel">
+      <div class="panel-heading">
+        <div>
+          <h2>Organization members</h2>
+          <p>Users associated with this organization.</p>
+        </div>
+        <span class="count">{{ users.length }} members</span>
+      </div>
+
+      @if (usersLoading) {
+        <p class="state-message">Loading organization members...</p>
+      } @else if (usersError) {
+        <p class="state-message error-text" role="alert">{{ usersError }}</p>
+      } @else if (users.length === 0) {
+        <div class="empty-state">
+          <strong>No members found</strong>
+          <p>Organization members will appear here when available.</p>
+        </div>
+      } @else {
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Name</th>
+                <th scope="col">Email</th>
+                <th scope="col">Role</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (user of users; track user.id) {
+                <tr>
+                  <td>{{ user.name }}</td>
+                  <td>{{ user.email }}</td>
+                  <td>
+                    @for (assignment of user.userRoles; track assignment.role.id; let last = $last) {
+                      <span>{{ assignment.role.name }}@if (!last) {, }</span>
+                    }
+                    @if (user.userRoles.length === 0) {
+                      <span class="muted">No role assigned</span>
+                    }
+                  </td>
+                  <td><span class="status">{{ user.status }}</span></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+
+    <section class="panel invitation-panel">
+      <div class="panel-heading">
+        <div>
+          <h2>Invite a member</h2>
+          <p>Send an invitation for an Auditor or Reviewer role.</p>
+        </div>
+      </div>
+
+      <form class="invitation-form" (ngSubmit)="createInvitation()">
+        <div class="field">
+          <label for="invitation-email">Email address</label>
+          <input
+            id="invitation-email"
+            name="invitationEmail"
+            type="email"
+            [(ngModel)]="invitationEmail"
+            placeholder="person@company.com"
+            autocomplete="email"
+            required
+          />
+        </div>
+
+        <div class="field">
+          <label for="invitation-role">Role</label>
+          <select
+            id="invitation-role"
+            name="invitationRole"
+            [(ngModel)]="invitationRole"
+          >
+            <option value="Auditor">Auditor</option>
+            <option value="Reviewer">Reviewer</option>
+          </select>
+        </div>
+
+        <button class="primary-button" type="submit" [disabled]="creatingInvitation">
+          {{ creatingInvitation ? 'Creating...' : 'Create invitation' }}
+        </button>
+      </form>
+
+      <p class="form-note">
+        Email delivery is not configured yet. Creating an invitation records it in the system;
+        it does not send an email.
+      </p>
+    </section>
+
+    <section class="panel">
+      <div class="panel-heading">
+        <div>
+          <h2>Invitations</h2>
+          <p>Review pending and previously created invitations.</p>
+        </div>
+        <span class="count">{{ invitations.length }} invitations</span>
+      </div>
+
+      @if (invitationsLoading) {
+        <p class="state-message">Loading invitations...</p>
+      } @else if (invitationsError) {
+        <p class="state-message error-text" role="alert">{{ invitationsError }}</p>
+      } @else if (invitations.length === 0) {
+        <div class="empty-state">
+          <strong>No invitations yet</strong>
+          <p>Invitations created for this organization will appear here.</p>
+        </div>
+      } @else {
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Email</th>
+                <th scope="col">Role</th>
+                <th scope="col">Invited by</th>
+                <th scope="col">Status</th>
+                <th scope="col">Expires</th>
+                <th scope="col">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (invitation of invitations; track invitation.id) {
+                <tr>
+                  <td>{{ invitation.email }}</td>
+                  <td>{{ invitation.role.name }}</td>
+                  <td>{{ invitation.invitedBy.name }}</td>
+                  <td><span class="status">{{ invitation.status }}</span></td>
+                  <td>{{ invitation.expiresAt }}</td>
+                  <td>
+                    @if (invitation.status === 'PENDING') {
+                      <button
+                        type="button"
+                        class="revoke-button"
+                        [disabled]="revokingInvitationId === invitation.id"
+                        (click)="revokeInvitation(invitation)"
+                      >
+                        {{ revokingInvitationId === invitation.id ? 'Revoking...' : 'Revoke' }}
+                      </button>
+                    } @else {
+                      <span class="muted">—</span>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+
+    <p class="disclaimer">
+      Access to organization data and invitation actions is enforced by the backend.
+      Features not yet implemented, such as email delivery and member role editing, are not available here.
+    </p>
+  </main>
+</div>
