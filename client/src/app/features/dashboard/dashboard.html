@@ -1,15 +1,11 @@
-<div class="dashboard">
+﻿<div class="dashboard">
   <header class="topbar">
     <a class="brand" routerLink="/dashboard">
       <span class="brand-mark">A</span>
       <span>AudiVerAI</span>
     </a>
-
     <div class="account">
       <span>{{ profile?.name }}</span>
-      <a class="sign-out" routerLink="/administration/organization">
-        Organization Management
-      </a>
       <button type="button" class="sign-out" (click)="signOut()">Sign out</button>
     </div>
   </header>
@@ -19,9 +15,7 @@
       <div>
         <p class="eyebrow">AUDIT INTELLIGENCE PLATFORM</p>
         <h1>Audit overview</h1>
-        <p class="subtitle">
-          Monitor audit activity, reviews, corrective actions and issued reports.
-        </p>
+        <p class="subtitle">A live overview of your organization's audit activities and programmes.</p>
       </div>
       <div class="organization">
         <span>ACTIVE WORKSPACE</span>
@@ -29,31 +23,50 @@
       </div>
     </section>
 
-    <section class="metrics" aria-label="Audit summary">
+    <div class="dashboard-toolbar">
+      <span>{{ loading ? 'Loading live data...' : 'Live workspace data' }}</span>
+      <div>
+        <small>Updated {{ lastUpdated | date:'shortTime' }}</small>
+        <button type="button" class="refresh-button" (click)="loadDashboard()" [disabled]="loading">
+          {{ loading ? 'Loading...' : 'Refresh data' }}
+        </button>
+      </div>
+    </div>
+
+    @if (loadError) {
+      <div class="notice">Some dashboard data could not be loaded. Check your access permissions and refresh.</div>
+    }
+
+    <section class="metrics" aria-label="Live audit summary">
+      <article class="metric-card">
+        <span>Audit programmes</span>
+        <strong>{{ loading ? '—' : programmes.length }}</strong>
+        <small>Registered programmes</small>
+      </article>
+      <article class="metric-card">
+        <span>Total audits</span>
+        <strong>{{ loading ? '—' : totalAudits }}</strong>
+        <small>Across your programmes</small>
+      </article>
       <article class="metric-card">
         <span>Scheduled audits</span>
-        <strong>—</strong>
-        <small>Awaiting dashboard data</small>
+        <strong>{{ loading ? '—' : scheduledAudits }}</strong>
+        <small>Planned engagements</small>
       </article>
       <article class="metric-card">
         <span>In-progress audits</span>
-        <strong>—</strong>
-        <small>Awaiting dashboard data</small>
+        <strong>{{ loading ? '—' : inProgressAudits }}</strong>
+        <small>Currently underway</small>
       </article>
       <article class="metric-card">
         <span>Completed audits</span>
-        <strong>—</strong>
-        <small>Awaiting dashboard data</small>
+        <strong>{{ loading ? '—' : completedAudits }}</strong>
+        <small>Completed engagements</small>
       </article>
       <article class="metric-card">
-        <span>Pending reviews</span>
-        <strong>—</strong>
-        <small>Awaiting dashboard data</small>
-      </article>
-      <article class="metric-card">
-        <span>Overdue CAPAs</span>
-        <strong>—</strong>
-        <small>Awaiting dashboard data</small>
+        <span>Organization members</span>
+        <strong>{{ loading ? '—' : members.length }}</strong>
+        <small>Registered team members</small>
       </article>
     </section>
 
@@ -61,15 +74,67 @@
       <article class="panel">
         <div class="panel-heading">
           <div>
-            <h2>Recent issued reports</h2>
-            <p>Recently approved and issued audit reports.</p>
+            <h2>Recent audit programmes</h2>
+            <p>Your latest registered audit programmes.</p>
           </div>
+          <a routerLink="/programmes">View all</a>
         </div>
-        <div class="empty-state">
-          <div class="empty-icon">▤</div>
-          <strong>No report data available yet</strong>
-          <p>Issued reports will appear here when the reporting service is connected.</p>
+
+        @if (loading) {
+          <div class="empty-state">Loading programmes...</div>
+        } @else if (programmes.length === 0) {
+          <div class="empty-state">No audit programmes found.</div>
+        } @else {
+          <div class="data-list">
+            @for (programme of programmes.slice(0, 5); track programme.id) {
+              <div class="data-row">
+                <div class="data-main">
+                  <strong>{{ programme.name }}</strong>
+                  <small>{{ programme.referenceCode }} · {{ programme._count?.audits ?? 0 }} audits</small>
+                </div>
+                <span class="status" [class]="statusClass(programme.status)">{{ programme.status }}</span>
+              </div>
+            }
+          </div>
+        }
+      </article>
+
+      <article class="panel">
+        <div class="panel-heading">
+          <div>
+            <h2>Recent audits</h2>
+            <p>Latest audit engagements in your workspace.</p>
+          </div>
+          <a routerLink="/programmes">View programmes</a>
         </div>
+
+        @if (loading) {
+          <div class="empty-state">Loading audits...</div>
+        } @else if (audits.length === 0) {
+          <div class="empty-state">No audits created yet.</div>
+        } @else {
+          <div class="data-list">
+            @for (audit of audits.slice(0, 5); track audit.id) {
+              <div class="data-row">
+                <div class="data-main">
+                  <strong>{{ audit.title }}</strong>
+                  <small>{{ audit.referenceCode }} · {{ audit.domain }}</small>
+                </div>
+                <span class="status" [class]="statusClass(audit.status)">{{ audit.status.replace('_', ' ') }}</span>
+              </div>
+            }
+          </div>
+        }
+      </article>
+    </section>
+
+    <section class="lower-grid secondary-grid">
+      <article class="panel">
+        <h2>Audit activity summary</h2>
+        <div class="info-row"><span>Draft audits</span><strong>{{ loading ? '—' : draftAudits }}</strong></div>
+        <div class="info-row"><span>Scheduled</span><strong>{{ loading ? '—' : scheduledAudits }}</strong></div>
+        <div class="info-row"><span>In progress</span><strong>{{ loading ? '—' : inProgressAudits }}</strong></div>
+        <div class="info-row"><span>Completed</span><strong>{{ loading ? '—' : completedAudits }}</strong></div>
       </article>
 
       <article class="panel activity-panel">
@@ -83,15 +148,19 @@
           <strong>{{ profile?.roles?.join(', ') }}</strong>
         </div>
         <div class="info-row">
-          <span>Dashboard data</span>
-          <strong class="pending">Not connected</strong>
+          <span>Team members</span>
+          <strong>{{ loading ? '—' : members.length }}</strong>
+        </div>
+        <div class="info-row">
+          <span>Pending reviews / CAPAs</span>
+          <strong class="pending">Not yet connected</strong>
         </div>
       </article>
     </section>
 
     <p class="disclaimer">
-      Dashboard figures will appear after the audit, review and CAPA data services
-      are implemented and connected. No sample figures are displayed.
+      Figures are retrieved from the current organization's programme, audit and membership records.
+      Review, reporting and corrective-action metrics will be connected as those modules are implemented.
     </p>
   </main>
 </div>

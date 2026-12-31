@@ -1,9 +1,10 @@
-﻿import { Injectable, inject } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 export interface Organization {
   id: string;
+  referenceCode: string;
   name: string;
   slug: string;
   status: string;
@@ -13,6 +14,7 @@ export interface Organization {
 
 export interface OrganizationUser {
   id: string;
+  referenceCode: string;
   name: string;
   email: string;
   status: string;

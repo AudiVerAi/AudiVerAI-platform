@@ -1,4 +1,4 @@
-﻿import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 
 @Injectable()
@@ -10,6 +10,7 @@ export class OrganizationsService {
       where: { id: organizationId },
       select: {
         id: true,
+        referenceCode: true,
         name: true,
         slug: true,
         status: true,
@@ -31,6 +32,7 @@ export class OrganizationsService {
       orderBy: { createdAt: 'desc' },
       select: {
         id: true,
+        referenceCode: true,
         name: true,
         email: true,
         status: true,

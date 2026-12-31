@@ -1,0 +1,71 @@
+﻿<aside class="sidebar" [class.collapsed]="collapsed">
+  <div class="sidebar-brand">
+    <div class="brand-logo">A</div>
+    @if (!collapsed) {
+      <span class="brand-name">AudiVerAI</span>
+    }
+  </div>
+
+  <button
+    type="button"
+    class="collapse-button"
+    (click)="toggleSidebar()"
+    [attr.aria-label]="collapsed ? 'Expand sidebar' : 'Collapse sidebar'"
+    [attr.title]="collapsed ? 'Expand sidebar' : 'Collapse sidebar'"
+  >
+    <span>{{ collapsed ? '☰' : '‹' }}</span>
+  </button>
+
+  <nav class="navigation">
+    @for (group of navigationGroups; track group.title) {
+      <section class="navigation-group">
+        @if (!collapsed) {
+          <h3 class="group-title">{{ group.title }}</h3>
+        }
+
+        @for (item of group.items; track item.label) {
+          @if (item.enabled && item.route) {
+            <a
+              class="navigation-link"
+              [routerLink]="item.route"
+              routerLinkActive="active"
+              [routerLinkActiveOptions]="{ exact: item.route === '/dashboard' }"
+              [attr.title]="collapsed ? item.label : null"
+            >
+              <span class="navigation-icon">{{ item.icon }}</span>
+              @if (!collapsed) {
+                <span class="navigation-label">{{ item.label }}</span>
+              }
+            </a>
+          } @else {
+            <div
+              class="navigation-link disabled"
+              [attr.title]="collapsed ? item.label + ' — Coming soon' : 'Coming soon'"
+              aria-disabled="true"
+            >
+              <span class="navigation-icon">{{ item.icon }}</span>
+              @if (!collapsed) {
+                <span class="navigation-label">{{ item.label }}</span>
+                <span class="coming-soon">Soon</span>
+              }
+            </div>
+          }
+        }
+      </section>
+    }
+  </nav>
+
+  <div class="sidebar-footer">
+    <button
+      type="button"
+      class="logout-button"
+      (click)="logout()"
+      title="Sign out"
+    >
+      <span class="navigation-icon">↪</span>
+      @if (!collapsed) {
+        <span class="navigation-label">Sign out</span>
+      }
+    </button>
+  </div>
+</aside>

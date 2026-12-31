@@ -10,6 +10,8 @@
 **Audience:** Product Owner, Product Manager, UX/UI Designers, Angular Engineers, NestJS Engineers, Data Engineers, QA, Security, AWS/DevOps, AI Engineers, Professional Audit SMEs  
 **Project classification:** **GREENFIELD**. No Audit360, Auditrai or AudiVerAI implementation, migrations, production services, health endpoints or operational history are presumed.
 
+> **Supersession notice (14 December 2026):** This file is retained as a historical draft with its original content and provenance. Its greenfield classification, proposed technology choices, and architecture or scope assumptions are superseded where they conflict with the existing brownfield repository and the canonical [Overall Product Architecture & Engineering Baseline](architecture/overall-product-architecture-baseline.md). The [Product Development & Engineering Plan v1.0](product/overall-product-development-engineering-plan.md) is currently a working roadmap pending formal owner approval; it does not authorize implementation. The applicable approved requirement, SDD, story, acceptance criteria, and explicit owner authorization govern work. No other PDS content is promoted to approved by this notice.
+
 > **Approval disclaimer:** The product owner has approved strategic direction for First → Second → Third party auditing; ISO-first with reusable non-ISO domain architecture; AI Copilot in Phase 1; Agentic AI in Phase 2. This document converts those directions into **proposed** implementation requirements. It does not imply code, AWS services, ISO-content licences or detailed technology choices have already been implemented or formally approved.
 
 ---

@@ -1,0 +1,25 @@
+# Source material register
+
+Originals are copied without rewriting and retain their original filenames and formats. Their status below reflects document contents and owner-confirmed authority; a filename or polished presentation is not approval evidence. The PDS original is already in `docs/` and was byte-compared with the supplied copy before the supersession notice was added. In the current file, removing only that notice reproduces the supplied PDS text exactly, so it is referenced in place rather than duplicated.
+
+| Original filename | Version/date/status found | Purpose and treatment | Repository destination |
+|---|---|---|---|
+| `AudiVerAI_Overall_Product_Development_and_Engineering_Plan.docx` | v1.0; 12 Dec 2026; working baseline for Product Owner/Engineering review | Central working roadmap; not formally approved | `source-material/`; integrated as working roadmap in `../product/overall-product-development-engineering-plan.md` |
+| `AudiVerAI_Overall_Product_Architecture_Engineering_Baseline_v1.0.docx` | v1.0; 12 Dec 2026; baseline says Reviews 1–9 finalized and records approved decisions | Canonical consolidated architecture authority; not implementation evidence | `source-material/`; integrated in `../architecture/` |
+| `AudiVerAI_Organization_Audit_Program_and_Planning_Requirements.docx` | Version/date/status not stated | Functional source; later baseline governs conflicts | `source-material/`; integrated in `../product/functional-requirements/` |
+| `AudiVerAI_Function_Management_SDD_BMAD_Stories_v1.0.docx` | v1.0; 12 Dec 2026; proposed, approval required | Historical earlier SDD/story pack | `source-material/` |
+| `AudiVerAI_Function_Management_SDD_BMAD_Stories_v1.1.docx` | v1.1; 12 Dec 2026; proposed implementation baseline, approval required; later sections identify approved technical decisions | Latest SDD source. Only AUD-FUN-01 has separate implementation authorization; other stories remain unauthorized | `source-material/`; integrated scope record in `../product/functional-requirements/function-management/` |
+| `AUD-FUN-01_implementation_notes.md` (inside `AudiVerAI_AUD-FUN-01_implementation_package.zip`) | Version/date not stated; package notes document its scope and verification limits | Extracted byte-for-byte from the package; package archive remains at the supplied source location | `source-material/`; informs the AUD-FUN-01 scope record |
+| `AudiVerAI_Engineering_Methodology_BMAD_SDD_IDLC_v1.0.docx` | v1.0; 12 Dec 2026; proposed, owner approval required before binding | Methodology source; overall approach is owner-approved, document status remains proposed | `source-material/`; integrated with explicit status in `../engineering/` |
+| `AudiVerAI_Automated_Engineering_Workflow_BMAD_SDD_IDLC_v1.0.docx` | v1.0; 12 Dec 2026; workflow design; does not claim configuration is installed | Workflow source | `source-material/`; integrated in `../engineering/` |
+| `AudiVerAI20Development_Deployment_Architecture_Discussion_Notes.md.docx` | v2.0; 11 Oct 2026; proposed, approval required; greenfield assumptions | Historical technical discussion, superseded where baseline differs | `source-material/` |
+| `AudiVerAI - Development_Deployment_Architecture_Discussion_Notes.md` | v2.0; 11 Oct 2026; proposed, approval required; greenfield assumptions | Markdown representation of the v2.0 discussion | `source-material/` |
+| `Development_Deployment_Architecture_Discussion_Notes.md.pdf` | Older original discussion; draft for technical confirmation | Historical earlier version | `source-material/` |
+| `AudiVerAI_Master_Product_Design_Specification_v1.0.md` | v1.0; 25 Oct 2026; draft for approval; greenfield classification | Historical product source; same SHA-256 as existing repository file | `../AudiVerAI_Master_Product_Design_Specification_v1.0.md` |
+| `AudiVerAI features_.docx` | Version/date/status not stated | Feature and competitive-position hypotheses, not implemented-feature claims | `source-material/` |
+| `AudiVerAI_Master_Development_Prompt.md` | Version/date/status not stated | Prompt-style source; its embedded instructions are not independently binding | `source-material/` |
+| `AudiVerAi_Preliminary_Report_Final.pdf` | PDF metadata dated 8 Dec 2026; academic preliminary report | Academic/project context, not product scope authority | `source-material/` |
+| `AudiVerAI_Team_Project_Plan_and_Architecture.docx` | Version/date/status not stated; document labels schedule and recommendations proposed | Additional historical proposed plan; greenfield assumptions superseded | `source-material/` |
+| `AudiVerAI_Team_Project_Plan_and_Architecture.md` | Version/date/status not stated; proposed | Markdown representation of the historical team plan | `source-material/` |
+
+The nine standalone review documents were not supplied. Their consolidated decision content is available in Architecture Baseline v1.0 and is recorded as derived ADR summaries; those summaries are not represented as original review files. No separate signed approval log was supplied. Approval dates not stated by sources remain unstated.

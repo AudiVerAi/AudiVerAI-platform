@@ -1,0 +1,166 @@
+﻿<div class="programmes-page">
+  <header class="topbar">
+    <a class="brand" routerLink="/dashboard">AudiVerAI</a>
+
+    <div class="topbar-actions">
+      <a routerLink="/dashboard" class="back-link">Dashboard</a>
+    </div>
+  </header>
+
+  <main class="page-content">
+    <div class="breadcrumb">
+      <a routerLink="/dashboard">Dashboard</a>
+      <span>/</span>
+      <span>Audit Programmes</span>
+    </div>
+
+    <section class="page-heading">
+      <div>
+        <p class="eyebrow">AUDIT MANAGEMENT</p>
+        <h1>Audit Programmes</h1>
+        <p class="subtitle">
+          Plan, organize and monitor your organization's internal audit activities.
+        </p>
+      </div>
+
+      <button type="button" class="primary-button" (click)="createProgramme()">
+        <span aria-hidden="true">+</span>
+        Create Programme
+      </button>
+    </section>
+
+    @if (errorMessage) {
+      <div class="notice error-notice" role="alert">
+        <span>{{ errorMessage }}</span>
+        <button type="button" (click)="loadProgrammes()">Retry</button>
+      </div>
+    }
+
+    @if (successMessage) {
+      <div class="notice success-notice" role="status">
+        {{ successMessage }}
+      </div>
+    }
+
+    <section class="summary-grid" aria-label="Programme summary">
+      <article class="summary-card">
+        <span class="summary-label">Total programmes</span>
+        <strong>{{ programmes.length }}</strong>
+        <span class="summary-description">Available in your organization</span>
+      </article>
+
+      <article class="summary-card">
+        <span class="summary-label">Active programmes</span>
+        <strong>{{ countByStatus('ACTIVE') }}</strong>
+        <span class="summary-description">Currently active</span>
+      </article>
+
+      <article class="summary-card">
+        <span class="summary-label">Draft programmes</span>
+        <strong>{{ countByStatus('DRAFT') }}</strong>
+        <span class="summary-description">Awaiting finalization</span>
+      </article>
+
+      <article class="summary-card">
+        <span class="summary-label">Linked audits</span>
+        <strong>{{ totalAudits }}</strong>
+        <span class="summary-description">Across all programmes</span>
+      </article>
+    </section>
+
+    <section class="programmes-section">
+      <div class="section-heading">
+        <div>
+          <h2>All Programmes</h2>
+          <p>View and manage your audit programme records.</p>
+        </div>
+
+        <button
+          type="button"
+          class="secondary-button"
+          (click)="loadProgrammes()"
+          [disabled]="loading"
+        >
+          Refresh
+        </button>
+      </div>
+
+      @if (loading) {
+        <div class="empty-state">
+          <div class="loader" aria-hidden="true"></div>
+          <p>Loading audit programmes...</p>
+        </div>
+      } @else if (programmes.length === 0) {
+        <div class="empty-state">
+          <div class="empty-icon" aria-hidden="true">▤</div>
+          <h3>No audit programmes yet</h3>
+          <p>Create your first programme to start organizing audit activities.</p>
+          <button type="button" class="primary-button" (click)="createProgramme()">
+            Create your first programme
+          </button>
+        </div>
+      } @else {
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Programme</th>
+                <th>Audit period</th>
+                <th>Status</th>
+                <th>Audits</th>
+                <th>Version</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (programme of programmes; track programme.id) {
+                <tr>
+                  <td>
+                    <div class="programme-name">{{ programme.name }}</div>
+                    <div class="reference-code">{{ programme.referenceCode }}</div>
+                    @if (programme.description) {
+                      <div class="programme-description">
+                        {{ programme.description }}
+                      </div>
+                    }
+                  </td>
+
+                  <td>
+                    <div>{{ programme.periodStart | date:'mediumDate' }}</div>
+                    <div class="date-separator">
+                      to {{ programme.periodEnd | date:'mediumDate' }}
+                    </div>
+                  </td>
+
+                  <td>
+                    <span class="status-badge" [ngClass]="getStatusClass(programme.status)">
+                      {{ programme.status }}
+                    </span>
+                  </td>
+
+                  <td>{{ programme._count.audits }}</td>
+                  <td>v{{ programme.version }}</td>
+
+                  <td>
+                    <button
+                      type="button"
+                      class="view-button"
+                      (click)="openProgramme(programme)"
+                    >
+                      View details
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+
+    <footer class="page-footer">
+      AudiVerAI · Audit Programme Management
+    </footer>
+  </main>
+</div>

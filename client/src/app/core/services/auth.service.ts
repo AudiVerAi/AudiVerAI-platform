@@ -34,6 +34,13 @@ export interface UserProfile {
   roles: string[];
 }
 
+export type FunctionPermission =
+  | 'functions.view'
+  | 'functions.create'
+  | 'functions.update'
+  | 'functions.change_status'
+  | 'functions.assign_representatives';
+
 export interface RegisterRequest {
   organizationName: string;
   organizationSlug: string;
@@ -88,6 +95,13 @@ export class AuthService {
 
   getCachedProfile(): UserProfile | null {
     return this.profile;
+  }
+
+  hasPermission(permission: FunctionPermission): boolean {
+    const roles = this.profile?.roles ?? [];
+    if (roles.includes('Organization Admin')) return true;
+    return permission === 'functions.view' &&
+      (roles.includes('Auditor') || roles.includes('Reviewer'));
   }
 
   logout(): Observable<{ message: string }> {

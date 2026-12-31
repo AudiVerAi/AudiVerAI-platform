@@ -1,0 +1,145 @@
+<div class="details-page">
+  <header class="topbar">
+    <a class="brand" routerLink="/dashboard">AudiVerAI</a>
+    <a class="back-link" routerLink="/programmes">Audit Programmes</a>
+  </header>
+
+  <main class="page-content">
+    <div class="breadcrumb">
+      <a routerLink="/dashboard">Dashboard</a>
+      <span>/</span>
+      <a routerLink="/programmes">Audit Programmes</a>
+      <span>/</span>
+      <span>Programme Details</span>
+    </div>
+
+    @if (loading) {
+      <section class="state-card">
+        <div class="loader"></div>
+        <p>Loading programme details...</p>
+      </section>
+    } @else if (errorMessage) {
+      <section class="state-card error-state" role="alert">
+        <h2>Unable to open programme</h2>
+        <p>{{ errorMessage }}</p>
+        <button type="button" class="primary-button" (click)="goBack()">
+          Back to programmes
+        </button>
+      </section>
+    } @else if (programme) {
+      <section class="page-heading">
+        <div>
+          <p class="eyebrow">AUDIT MANAGEMENT</p>
+          <h1>{{ programme.name }}</h1>
+          <p class="reference-code">{{ programme.referenceCode }}</p>
+          <p class="subtitle">Audit programme overview and coverage.</p>
+        </div>
+
+        <span class="status-badge" [ngClass]="getStatusClass(programme.status)">
+          {{ programme.status }}
+        </span>
+      </section>
+
+      <section class="details-card">
+        <h2>Programme information</h2>
+
+        <div class="details-grid">
+          <div class="detail-item">
+            <span>Programme name</span>
+            <strong>{{ programme.name }}</strong>
+          </div>
+
+          <div class="detail-item">
+            <span>Reference ID</span>
+            <strong>{{ programme.referenceCode }}</strong>
+          </div>
+
+          <div class="detail-item">
+            <span>Audit period starts</span>
+            <strong>{{ programme.periodStart | date:'mediumDate' }}</strong>
+          </div>
+
+          <div class="detail-item">
+            <span>Audit period ends</span>
+            <strong>{{ programme.periodEnd | date:'mediumDate' }}</strong>
+          </div>
+
+          <div class="detail-item">
+            <span>Programme manager</span>
+            <strong>{{ getManagerDisplay() }}</strong>
+          </div>
+
+          <div class="detail-item">
+            <span>Version</span>
+            <strong>v{{ programme.version }}</strong>
+          </div>
+
+          <div class="detail-item">
+            <span>Linked audits</span>
+            <strong>{{ programme._count.audits }}</strong>
+          </div>
+
+          <div class="detail-item">
+            <span>Created</span>
+            <strong>{{ programme.createdAt | date:'medium' }}</strong>
+          </div>
+        </div>
+
+        <div class="description-block">
+          <h3>Description</h3>
+          <p>{{ programme.description || 'No description provided.' }}</p>
+        </div>
+
+        <div class="description-block">
+          <h3>Objectives</h3>
+          <p>{{ programme.objectives || 'No objectives provided.' }}</p>
+        </div>
+      </section>
+
+      <section class="details-card">
+        <h2>Programme coverage</h2>
+
+        @if (programme.coverage?.length) {
+          <div class="coverage-list">
+            @for (item of programme.coverage; track item.id || $index) {
+              <article class="coverage-item">
+                <div class="details-grid">
+                  <div class="detail-item">
+                    <span>Process</span>
+                    <strong>{{ item.process || 'Not specified' }}</strong>
+                  </div>
+                  <div class="detail-item">
+                    <span>Function</span>
+                    <strong>{{ item.function || 'Not specified' }}</strong>
+                  </div>
+                  <div class="detail-item">
+                    <span>Site</span>
+                    <strong>{{ item.site || 'Not specified' }}</strong>
+                  </div>
+                  <div class="detail-item">
+                    <span>Risk context</span>
+                    <strong>{{ item.riskContext || 'Not specified' }}</strong>
+                  </div>
+                </div>
+                <div class="description-block">
+                  <h3>Coverage rationale</h3>
+                  <p>{{ item.coverageRationale || 'Not provided.' }}</p>
+                </div>
+              </article>
+            }
+          </div>
+        } @else {
+          <p class="muted-text">No coverage details have been added.</p>
+        }
+      </section>
+
+      <div class="page-actions">
+        <button type="button" class="secondary-button" (click)="goBack()">
+          Back to programmes
+        </button>
+      </div>
+    }
+
+    <footer class="page-footer">AudiVerAI · Audit Programme Management</footer>
+  </main>
+</div>

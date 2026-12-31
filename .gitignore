@@ -25,3 +25,19 @@ server/.windsurf/
 
 # TypeScript build cache
 *.tsbuildinfo
+
+# Backup files
+*.backup
+*.bak
+*.m8-backup
+*.m9-backup
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+.venv/
+venv/

@@ -10,6 +10,7 @@ import { JwtService } from '@nestjs/jwt';
 import { createHash, randomBytes } from 'node:crypto';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { generateReferenceCode } from '../common/reference-code.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { LoginDto } from './dto/login.dto.js';
 
@@ -82,8 +83,11 @@ export class AuthService {
 
     try {
       const user = await this.prisma.$transaction(async (tx) => {
+        const organizationReferenceCode = await generateReferenceCode(tx, 'ORG');
+
         const organization = await tx.organization.create({
           data: {
+            referenceCode: organizationReferenceCode,
             name: dto.organizationName.trim(),
             slug,
           },
@@ -101,8 +105,11 @@ export class AuthService {
 
         const passwordHash = await bcrypt.hash(dto.password, 12);
 
+        const userReferenceCode = await generateReferenceCode(tx, 'USR');
+
         const newUser = await tx.user.create({
           data: {
+            referenceCode: userReferenceCode,
             organizationId: organization.id,
             name: dto.name.trim(),
             email,
@@ -111,6 +118,7 @@ export class AuthService {
           },
           select: {
             id: true,
+            referenceCode: true,
             organizationId: true,
             name: true,
             email: true,
@@ -157,6 +165,7 @@ export class AuthService {
       where: { email },
       select: {
         id: true,
+        referenceCode: true,
         organizationId: true,
         name: true,
         email: true,
@@ -192,12 +201,14 @@ export class AuthService {
       where: { id: userId },
       select: {
         id: true,
+        referenceCode: true,
         name: true,
         email: true,
         status: true,
         organization: {
           select: {
             id: true,
+            referenceCode: true,
             name: true,
             slug: true,
             status: true,

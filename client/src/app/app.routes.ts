@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
+import { functionsPermissionGuard } from './core/guards/functions-permission.guard';
 
 export const routes: Routes = [
   {
@@ -28,12 +29,45 @@ export const routes: Routes = [
       ),
   },
   {
-    path: '',
-    pathMatch: 'full',
-    redirectTo: 'login',
+    path: 'functions/:id',
+    canActivate: [functionsPermissionGuard],
+    loadComponent: () =>
+      import('./features/functions/functions-page').then(
+        (m) => m.FunctionsPage,
+      ),
   },
   {
-    path: '**',
-    redirectTo: 'login',
+    path: 'functions',
+    canActivate: [functionsPermissionGuard],
+    loadComponent: () =>
+      import('./features/functions/functions-page').then(
+        (m) => m.FunctionsPage,
+      ),
   },
+  {
+    path: 'programmes/new',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/programmes/pages/create-programme').then(
+        (m) => m.CreateProgrammePage,
+      ),
+  },
+  {
+    path: 'programmes/:id',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/programmes/pages/programme-details').then(
+        (m) => m.ProgrammeDetailsPage,
+      ),
+  },
+  {
+    path: 'programmes',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/programmes/pages/programmes').then(
+        (m) => m.ProgrammesPage,
+      ),
+  },
+  { path: '', pathMatch: 'full', redirectTo: 'login' },
+  { path: '**', redirectTo: 'login' },
 ];

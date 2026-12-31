@@ -1,0 +1,91 @@
+# AudiVerAI team rules for BMAD 7.2.1. Preserve this file across module updates.
+# Prompt-level guidance only; BMAD does not technically block unauthorized actions.
+# Canonical governance lives in root AGENTS.md and docs/.
+
+[[rules]]
+id = "audiverai-governance-agents"
+match = ["bmad-agent-*", "bmad-toolsmith"]
+
+[rules.agent]
+persistent_facts = [
+  "file:{project-root}/AGENTS.md",
+  "file:{project-root}/docs/bmad/project-configuration-and-guidance.md",
+  "file:{project-root}/docs/product/overall-product-development-engineering-plan.md",
+  "file:{project-root}/docs/approvals/decision-and-approval-register.md",
+]
+
+[[rules]]
+id = "audiverai-governance-customizable-workflows"
+match = [
+  "bmad-advanced-elicitation",
+  "bmad-agent-analyst",
+  "bmad-agent-architect",
+  "bmad-agent-dev",
+  "bmad-agent-pm",
+  "bmad-agent-po",
+  "bmad-agent-ux-designer",
+  "bmad-brainstorming",
+  "bmad-build",
+  "bmad-build-auto",
+  "bmad-code-review",
+  "bmad-deep-recon",
+  "bmad-facilitate",
+  "bmad-forge-idea",
+  "bmad-ingest",
+  "bmad-party-mode",
+  "bmad-project-context",
+  "bmad-qa-generate-e2e-tests",
+  "bmad-retrospective",
+  "bmad-review",
+  "bmad-toolsmith",
+]
+
+[rules.workflow]
+activation_steps_prepend = [
+  "Before any project file write, follow root AGENTS.md and the BMAD project guidance. Inspect the current working tree and exact target. Keep proposed artifacts visibly Proposed. Modify existing implementation files only within the recorded approval for the exact story and scope; preserve all unrelated content. Do not replace, delete, move, or rename existing files as a convenience. Changes to canonical requirements, roadmap, approved ADR decisions, or AGENTS instructions require explicit owner approval for that document change. Preserve tracked, untracked, ignored, and backed-up user work. A roadmap entry, SDD, ready ticket, BMAD state, or another story's approval is not approval for this work.",
+]
+persistent_facts = [
+  "file:{project-root}/AGENTS.md",
+  "file:{project-root}/docs/bmad/project-configuration-and-guidance.md",
+  "file:{project-root}/docs/README.md",
+  "file:{project-root}/docs/product/overall-product-development-engineering-plan.md",
+  "file:{project-root}/docs/approvals/decision-and-approval-register.md",
+]
+
+[[rules]]
+id = "audiverai-implementation-approval-gate"
+match = ["bmad-build", "bmad-build-auto"]
+
+[rules.workflow]
+activation_steps_prepend = [
+  "Implementation gate: before creating or changing implementation files, locate a durable owner-approval record that names this exact story and version, approved scope, and acceptance criteria. Verify the proposed tasks/files fit those approved bounds. Do not infer approval from roadmap inclusion, SDD existence, ticket readiness/status, or approval of another story. If the approval record is missing, ambiguous, stale, or inconsistent, HALT without implementation changes and report the gap. Stop and request a decision before any expansion or material architecture, database/schema, migration, security/authentication/RBAC, API, dependency, infrastructure, removal, or behavior change. Unattended runs must apply the same checks and may not broaden scope. Destructive Git commands, commits, pushes, deployments, and production operations require separate explicit owner authorization.",
+]
+
+[[rules]]
+id = "audiverai-qa-test-scope"
+match = ["bmad-qa-generate-e2e-tests"]
+
+[rules.workflow]
+activation_steps_prepend = [
+  "Before generating or changing tests, verify a recorded owner approval for the exact story, test scope, and acceptance criteria. Generate or edit only test files expressly in that scope. Do not change application source, schema, migrations, API contracts, security behavior, test infrastructure, or unrelated files. If a test reveals a product defect or requires scope expansion, stop and report it for a separate owner decision; do not fix product code.",
+]
+
+[[rules]]
+id = "audiverai-project-context-protection"
+match = ["bmad-project-context"]
+
+[rules.workflow]
+activation_steps_prepend = [
+  "Inspect the existing root AGENTS.md and every nested AGENTS.md before proposing any change. Preserve all existing instructions, including server/AGENTS.md. Do not create, replace, delete, rename, move, or edit root or nested AGENTS instructions without explicit owner approval for the specific proposed diff. Propose additive edits and report conflicts; never resolve them by silently overwriting instructions.",
+]
+
+[[rules]]
+id = "audiverai-walkthrough-file-context"
+match = ["bmad-walkthrough"]
+
+[rules.workflow]
+persistent_facts = [
+  "file:{project-root}/AGENTS.md",
+  "file:{project-root}/docs/bmad/project-configuration-and-guidance.md",
+]
+on_activation = "Before walking through a project file, inspect the root and relevant nested AGENTS instructions, the current diff, target path, approved story/scope, and existing content. Do not treat a walkthrough invitation as authority to edit; edits must remain within explicit owner approval and preserve unrelated work. AGENTS instruction changes require separate explicit approval."

@@ -20,20 +20,83 @@ enum UserStatus {
   SUSPENDED
 }
 
-model Organization {
-  id        String             @id @default(cuid()) @db.VarChar(30)
-  name      String             @db.VarChar(191)
-  slug      String             @unique @db.VarChar(100)
-  status    OrganizationStatus @default(ACTIVE)
-  createdAt DateTime           @default(now())
-  updatedAt DateTime           @updatedAt
+enum ProgrammeStatus {
+  DRAFT
+  ACTIVE
+  COMPLETED
+  ARCHIVED
+}
 
-  users       User[]
-  invitations Invitation[]
+enum FunctionStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum FunctionRepresentativeType {
+  PRIMARY
+  BACKUP
+}
+
+enum AuditParty {
+  FIRST
+  SECOND
+  THIRD
+}
+
+enum AuditStatus {
+  DRAFT
+  PLANNED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum ParticipantRole {
+  LEAD_AUDITOR
+  AUDITOR
+  AUDITEE_CONTACT
+  APPROVER
+}
+
+enum AuditPlanStatus {
+  DRAFT
+  SUBMITTED
+  APPROVED
+}
+
+enum ScopeRevisionStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum ChecklistResponseStatus {
+  CONFORMING
+  NON_CONFORMING
+  NOT_APPLICABLE
+  NOT_EVALUATED
+}
+
+model Organization {
+  id            String             @id @default(cuid()) @db.VarChar(30)
+  referenceCode String?            @unique @db.VarChar(20)
+  name          String             @db.VarChar(191)
+  slug          String             @unique @db.VarChar(100)
+  status        OrganizationStatus @default(ACTIVE)
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+
+  users                User[]
+  invitations          Invitation[]
+  auditProgrammes      AuditProgramme[]
+  audits               Audit[]
+  functions            Function[]
+  functionCodeSequence FunctionCodeSequence?
 }
 
 model User {
   id             String     @id @default(cuid()) @db.VarChar(30)
+  referenceCode  String?    @unique @db.VarChar(20)
   organizationId String     @db.VarChar(30)
   name           String     @db.VarChar(191)
   email          String     @unique @db.VarChar(191)
@@ -42,20 +105,31 @@ model User {
   createdAt      DateTime   @default(now())
   updatedAt      DateTime   @updatedAt
 
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  userRoles      UserRole[]
-  authSessions      AuthSession[]
-  sentInvitations   Invitation[] @relation("InvitationsSent")
+  organization            Organization             @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  userRoles               UserRole[]
+  authSessions            AuthSession[]
+  sentInvitations         Invitation[]             @relation("InvitationsSent")
+  managedProgrammes       AuditProgramme[]         @relation("ProgrammeManager")
+  ownedAudits             Audit[]                  @relation("AuditOwner")
+  auditParticipations     AuditParticipant[]
+  approvedScopeRevisions  AuditScopeRevision[]     @relation("ScopeRevisionApprover")
+  uploadedEvidence        Evidence[]               @relation("EvidenceUploader")
+  auditChecklistResponses AuditChecklistResponse[]
+  createdFunctionRepresentativeAssignments FunctionRepresentativeAssignment[] @relation("FunctionRepresentativeAssignmentCreator")
+  endedFunctionRepresentativeAssignments FunctionRepresentativeAssignment[] @relation("FunctionRepresentativeAssignmentEnder")
+  cancelledFunctionRepresentativeAssignments FunctionRepresentativeAssignment[] @relation("FunctionRepresentativeAssignmentCanceller")
+  functionRepresentativeAssignments FunctionRepresentativeAssignment[] @relation("FunctionRepresentative")
 
+  @@unique([id, organizationId])
   @@index([organizationId])
 }
 
 model Role {
-  id          String           @id @default(cuid()) @db.VarChar(30)
-  name        String           @unique @db.VarChar(100)
-  description String?          @db.VarChar(255)
-  createdAt   DateTime         @default(now())
-  updatedAt   DateTime         @updatedAt
+  id          String   @id @default(cuid()) @db.VarChar(30)
+  name        String   @unique @db.VarChar(100)
+  description String?  @db.VarChar(255)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
   userRoles       UserRole[]
   rolePermissions RolePermission[]
@@ -63,10 +137,10 @@ model Role {
 }
 
 model Permission {
-  id          String           @id @default(cuid()) @db.VarChar(30)
-  code        String           @unique @db.VarChar(150)
-  description String?          @db.VarChar(255)
-  createdAt   DateTime         @default(now())
+  id          String   @id @default(cuid()) @db.VarChar(30)
+  code        String   @unique @db.VarChar(150)
+  description String?  @db.VarChar(255)
+  createdAt   DateTime @default(now())
 
   rolePermissions RolePermission[]
 }
@@ -92,7 +166,6 @@ model RolePermission {
   @@id([roleId, permissionId])
   @@index([permissionId])
 }
-
 
 model AuthSession {
   id               String    @id @default(cuid()) @db.VarChar(30)
@@ -126,4 +199,268 @@ model Invitation {
 
   @@index([organizationId, email])
   @@index([expiresAt])
+}
+
+// Audit programme and engagement management
+
+model AuditProgramme {
+  id             String          @id @default(cuid()) @db.VarChar(30)
+  referenceCode  String?         @unique @db.VarChar(20)
+  organizationId String          @db.VarChar(30)
+  name           String          @db.VarChar(191)
+  description    String?         @db.Text
+  objectives     String?         @db.Text
+  periodStart    DateTime        @db.Date
+  periodEnd      DateTime        @db.Date
+  managerUserId  String?         @db.VarChar(30)
+  status         ProgrammeStatus @default(DRAFT)
+  version        Int             @default(1)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  manager      User?               @relation("ProgrammeManager", fields: [managerUserId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  coverage     ProgrammeCoverage[]
+  audits       Audit[]
+
+  @@unique([id, organizationId])
+  @@index([organizationId, status])
+  @@index([organizationId, periodStart, periodEnd])
+}
+
+model ProgrammeCoverage {
+  id                String   @id @default(cuid()) @db.VarChar(30)
+  organizationId    String   @db.VarChar(30)
+  programmeId       String   @db.VarChar(30)
+  process           String?  @db.VarChar(191)
+  function          String?  @db.VarChar(191)
+  site              String?  @db.VarChar(191)
+  riskContext       String?  @db.Text
+  coverageRationale String?  @db.Text
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  programme AuditProgramme @relation(fields: [programmeId, organizationId], references: [id, organizationId], onDelete: Cascade)
+
+  @@index([organizationId, programmeId])
+}
+
+model Audit {
+  id                   String      @id @default(cuid()) @db.VarChar(30)
+  referenceCode        String?     @unique @db.VarChar(20)
+  organizationId       String      @db.VarChar(30)
+  programmeId          String      @db.VarChar(30)
+  auditParty           AuditParty  @default(FIRST)
+  domain               String      @db.VarChar(100)
+  title                String      @db.VarChar(191)
+  objective            String?     @db.Text
+  scope                String      @db.Text
+  criteriaReference    String?     @db.VarChar(191)
+  criteriaVersion      String?     @db.VarChar(100)
+  auditeeOrganization  String?     @db.VarChar(191)
+  providerOrganization String?     @db.VarChar(191)
+  location             String?     @db.VarChar(191)
+  ownerUserId          String      @db.VarChar(30)
+  status               AuditStatus @default(DRAFT)
+  createdAt            DateTime    @default(now())
+  updatedAt            DateTime    @updatedAt
+
+  organization        Organization         @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  programme           AuditProgramme       @relation(fields: [programmeId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  owner               User                 @relation("AuditOwner", fields: [ownerUserId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  participants        AuditParticipant[]
+  plan                AuditPlan?
+  scopeRevisions      AuditScopeRevision[]
+  evidence            Evidence[]
+  auditChecklistItems AuditChecklistItem[]
+
+  @@unique([id, organizationId])
+  @@index([organizationId, status])
+  @@index([organizationId, programmeId])
+  @@index([ownerUserId, organizationId])
+}
+
+model AuditParticipant {
+  id             String          @id @default(cuid()) @db.VarChar(30)
+  organizationId String          @db.VarChar(30)
+  auditId        String          @db.VarChar(30)
+  userId         String?         @db.VarChar(30)
+  contactName    String?         @db.VarChar(191)
+  contactEmail   String?         @db.VarChar(191)
+  role           ParticipantRole
+  createdAt      DateTime        @default(now())
+
+  audit Audit @relation(fields: [auditId, organizationId], references: [id, organizationId], onDelete: Cascade)
+  user  User? @relation(fields: [userId, organizationId], references: [id, organizationId], onDelete: Restrict)
+
+  @@unique([auditId, userId, role])
+  @@index([organizationId, auditId])
+  @@index([userId, organizationId])
+}
+
+model AuditPlan {
+  id             String          @id @default(cuid()) @db.VarChar(30)
+  auditId        String          @db.VarChar(30)
+  organizationId String          @db.VarChar(30)
+  plannedStart   DateTime?
+  plannedEnd     DateTime?
+  methods        String?         @db.Text
+  scheduleNotes  String?         @db.Text
+  status         AuditPlanStatus @default(DRAFT)
+  approvedAt     DateTime?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  audit Audit @relation(fields: [auditId, organizationId], references: [id, organizationId], onDelete: Cascade)
+
+  @@unique([auditId, organizationId])
+  @@index([organizationId, status])
+}
+
+model AuditScopeRevision {
+  id             String              @id @default(cuid()) @db.VarChar(30)
+  organizationId String              @db.VarChar(30)
+  auditId        String              @db.VarChar(30)
+  revisionNumber Int
+  previousScope  String?             @db.Text
+  revisedScope   String              @db.Text
+  justification  String              @db.Text
+  status         ScopeRevisionStatus @default(PENDING)
+  requestedAt    DateTime            @default(now())
+  reviewedAt     DateTime?
+  approverUserId String?             @db.VarChar(30)
+
+  audit    Audit @relation(fields: [auditId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  approver User? @relation("ScopeRevisionApprover", fields: [approverUserId, organizationId], references: [id, organizationId], onDelete: Restrict)
+
+  @@unique([auditId, revisionNumber])
+  @@index([organizationId, auditId, status])
+}
+
+model AuditChecklistItem {
+  id                String   @id @default(cuid()) @db.VarChar(30)
+  referenceCode     String?  @unique @db.VarChar(20)
+  organizationId    String   @db.VarChar(30)
+  auditId           String   @db.VarChar(30)
+  section           String?  @db.VarChar(191)
+  question          String   @db.Text
+  criteriaReference String?  @db.VarChar(191)
+  sortOrder         Int      @default(0)
+  isRequired        Boolean  @default(true)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  audit                  Audit                   @relation(fields: [auditId, organizationId], references: [id, organizationId], onDelete: Cascade)
+  evidence               Evidence[]
+  auditChecklistResponse AuditChecklistResponse?
+
+  @@unique([id, auditId, organizationId])
+  @@index([organizationId, auditId, sortOrder])
+}
+
+model AuditChecklistResponse {
+  id                String                  @id @default(cuid()) @db.VarChar(30)
+  organizationId    String                  @db.VarChar(30)
+  auditId           String                  @db.VarChar(30)
+  checklistItemId   String                  @db.VarChar(30)
+  status            ChecklistResponseStatus @default(NOT_EVALUATED)
+  notes             String?                 @db.Text
+  evaluatedByUserId String?                 @db.VarChar(30)
+  evaluatedAt       DateTime?
+  createdAt         DateTime                @default(now())
+  updatedAt         DateTime                @updatedAt
+
+  item      AuditChecklistItem @relation(fields: [checklistItemId, auditId, organizationId], references: [id, auditId, organizationId], onDelete: Cascade)
+  evaluator User?              @relation(fields: [evaluatedByUserId, organizationId], references: [id, organizationId], onDelete: Restrict)
+
+  @@unique([checklistItemId, auditId, organizationId])
+  @@index([organizationId, auditId, status])
+  @@index([evaluatedByUserId, organizationId])
+}
+
+model Evidence {
+  id               String   @id @default(cuid()) @db.VarChar(30)
+  referenceCode    String?  @unique @db.VarChar(20)
+  organizationId   String   @db.VarChar(30)
+  auditId          String   @db.VarChar(30)
+  checklistItemId  String?  @db.VarChar(30)
+  uploadedByUserId String   @db.VarChar(30)
+  originalFileName String   @db.VarChar(255)
+  storageKey       String   @unique @db.VarChar(255)
+  mimeType         String   @db.VarChar(127)
+  sizeBytes        Int
+  sha256           String   @db.Char(64)
+  createdAt        DateTime @default(now())
+
+  audit Audit @relation(fields: [auditId, organizationId], references: [id, organizationId], onDelete: Restrict)
+
+  checklistItem AuditChecklistItem? @relation(fields: [checklistItemId, auditId, organizationId], references: [id, auditId, organizationId], onDelete: Restrict)
+
+  uploadedBy User @relation("EvidenceUploader", fields: [uploadedByUserId, organizationId], references: [id, organizationId], onDelete: Restrict)
+
+  @@index([organizationId, auditId, createdAt])
+  @@index([checklistItemId, auditId, organizationId])
+  @@index([uploadedByUserId, organizationId])
+}
+
+model ReferenceSequence {
+  prefix    String   @id @db.VarChar(10)
+  nextValue Int      @default(0)
+  updatedAt DateTime @updatedAt
+}
+
+model Function {
+  id               String         @id @default(cuid()) @db.VarChar(30)
+  organizationId   String         @db.VarChar(30)
+  code             String         @db.VarChar(30)
+  name             String         @db.VarChar(191)
+  description      String?        @db.Text
+  parentFunctionId String?        @db.VarChar(30)
+  status           FunctionStatus @default(ACTIVE)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  parent       Function?    @relation("FunctionHierarchy", fields: [parentFunctionId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  children     Function[]   @relation("FunctionHierarchy")
+  representativeAssignments FunctionRepresentativeAssignment[]
+
+  @@unique([id, organizationId])
+  @@unique([organizationId, code])
+  @@index([organizationId, status])
+  @@index([organizationId, parentFunctionId])
+}
+
+model FunctionCodeSequence {
+  organizationId String   @id @db.VarChar(30)
+  nextValue      Int      @default(0)
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+}
+
+model FunctionRepresentativeAssignment {
+  id                String                       @id @default(cuid()) @db.VarChar(30)
+  organizationId    String                       @db.VarChar(30)
+  functionId        String                       @db.VarChar(30)
+  userId            String                       @db.VarChar(30)
+  assignmentType    FunctionRepresentativeType
+  effectiveFrom     DateTime                     @db.Date
+  effectiveTo       DateTime?                    @db.Date
+  createdAt         DateTime                     @default(now())
+  createdByUserId   String                       @db.VarChar(30)
+  updatedAt         DateTime                     @updatedAt
+  endedAt           DateTime?
+  endedByUserId     String?                      @db.VarChar(30)
+  cancelledAt       DateTime?
+  cancelledByUserId String?                      @db.VarChar(30)
+
+  function    Function @relation(fields: [functionId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  user        User     @relation("FunctionRepresentative", fields: [userId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  createdBy   User     @relation("FunctionRepresentativeAssignmentCreator", fields: [createdByUserId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  endedBy     User?    @relation("FunctionRepresentativeAssignmentEnder", fields: [endedByUserId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  cancelledBy User?    @relation("FunctionRepresentativeAssignmentCanceller", fields: [cancelledByUserId, organizationId], references: [id, organizationId], onDelete: Restrict)
+
+  @@index([organizationId, functionId, effectiveFrom, effectiveTo], map: "FRep_org_function_dates_idx")
+  @@index([organizationId, userId, effectiveFrom, effectiveTo], map: "FRep_org_user_dates_idx")
 }

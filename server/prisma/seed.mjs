@@ -30,6 +30,18 @@ const permissions = [
   ['users.suspend', 'Suspend organization users'],
   ['users.assign_role', 'Assign roles to organization users'],
   ['roles.read', 'View available organization roles'],
+  ['audit_programmes.read', 'View audit programmes'],
+  ['audit_programmes.create', 'Create audit programmes'],
+  ['audit_programmes.update', 'Update audit programmes'],
+  ['audits.read', 'View audits'],
+  ['audits.create', 'Create audits'],
+  ['audits.update', 'Update audits'],
+  ['audits.assign', 'Assign audit participants'],
+  ['functions.view', 'View organization functions'],
+  ['functions.create', 'Create organization functions'],
+  ['functions.update', 'Update organization functions'],
+  ['functions.change_status', 'Activate or deactivate organization functions'],
+  ['functions.assign_representatives', 'Assign Function representatives'],
 ];
 
 async function main() {
@@ -70,9 +82,42 @@ async function main() {
       });
     }
 
+    const viewPermission = savedPermissions.find(
+      (permission) => permission.code === 'functions.view',
+    );
+    for (const roleName of ['Auditor', 'Reviewer']) {
+      const role = await tx.role.findUnique({ where: { name: roleName } });
+      if (!role) {
+        throw new Error(`${roleName} role not found; no role records were created`);
+      }
+      const mutationPermissions = savedPermissions
+        .filter((permission) =>
+          ['functions.create', 'functions.update', 'functions.change_status', 'functions.assign_representatives']
+            .includes(permission.code),
+        )
+        .map((permission) => permission.id);
+      await tx.rolePermission.deleteMany({
+        where: {
+          roleId: role.id,
+          permissionId: { in: mutationPermissions },
+        },
+      });
+      await tx.rolePermission.upsert({
+        where: {
+          roleId_permissionId: {
+            roleId: role.id,
+            permissionId: viewPermission.id,
+          },
+        },
+        update: {},
+        create: { roleId: role.id, permissionId: viewPermission.id },
+      });
+    }
+
     console.log(`Permissions created or verified: ${savedPermissions.length}`);
     console.log(`Role mappings created or verified: ${savedPermissions.length}`);
-    console.log('Assigned to: Organization Admin');
+    console.log('Organization Admin: all seeded permissions');
+    console.log('Auditor, Reviewer: functions.view');
   });
 }
 

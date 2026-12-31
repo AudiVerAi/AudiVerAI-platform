@@ -10,6 +10,7 @@ import { ConfigService } from '@nestjs/config';
 import { createHash, randomBytes } from 'node:crypto';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { generateReferenceCode } from '../common/reference-code.js';
 import { CreateInvitationDto } from './dto/create-invitation.dto.js';
 import { AcceptInvitationDto } from './dto/accept-invitation.dto.js';
 
@@ -241,8 +242,11 @@ export class InvitationsService {
           );
         }
 
+        const userReferenceCode = await generateReferenceCode(tx, 'USR');
+
         const newUser = await tx.user.create({
           data: {
+            referenceCode: userReferenceCode,
             organizationId: invitation.organizationId,
             name: dto.name.trim(),
             email,
@@ -251,6 +255,7 @@ export class InvitationsService {
           },
           select: {
             id: true,
+            referenceCode: true,
             organizationId: true,
             name: true,
             email: true,
